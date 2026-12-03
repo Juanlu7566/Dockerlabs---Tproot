@@ -6,13 +6,31 @@ En este laboratorio encontré una puerta trasera en el servicio FTP. El acceso o
 
 Desplegué Tproot desde Kali. El contenedor recibió la IP privada `172.17.0.2` en mi entorno. Envié cuatro solicitudes ICMP y recibí cuatro respuestas, con un 0 % de pérdida.
 
+Desde la carpeta con el paquete de Tproot y el script de DockerLabs, inicié el contenedor.
+
+```bash
+sudo bash auto_deploy.sh tproot.tar
+```
+
+En otra terminal, comprobé la conectividad. Si el despliegue asigna otra IP, sustituye la del ejemplo.
+
+```bash
+ping -c 4 172.17.0.2
+```
+
 ![Despliegue del contenedor y dirección IP asignada](capturas/01-despliegue.png)
 
 ![Comprobación de conectividad mediante ICMP](capturas/02-conectividad.png)
 
 ## 2. Reconocimiento de servicios
 
-El primer escaneo de Nmap identificó dos puertos TCP abiertos.
+Para guardar el inventario inicial de servicios, ejecuté el siguiente escaneo.
+
+```bash
+nmap -sVC -p- 172.17.0.2 -oN escaneo
+```
+
+Las opciones `-sV` y `-sC` activan la detección de versiones y los scripts predeterminados de Nmap. Con `-p-` revisé todos los puertos TCP y con `-oN escaneo` guardé el resultado. En mi instancia aparecieron dos puertos abiertos.
 
 | Puerto | Servicio | Versión detectada |
 | --- | --- | --- |
@@ -36,6 +54,16 @@ El primer escaneo solo mostraba los puertos 21 y 80. En el segundo apareció tam
 ## 4. Confirmación del acceso y flag
 
 La puerta trasera abrió una **shell remota**, es decir, una sesión que permitía ejecutar comandos en el contenedor. La salida de `id` confirmó `uid=0(root)` y `gid=0(root)`. Encontré la flag en `/root/root.txt`.
+
+Dentro de la sesión, comprobé la identidad y leí el archivo del reto.
+
+```bash
+whoami
+id
+cat /root/root.txt
+```
+
+`whoami` devolvió `root` y la última línea de la captura muestra la flag.
 
 ![Identidad de root y contenido de root.txt](capturas/06-root-y-flag.png)
 
